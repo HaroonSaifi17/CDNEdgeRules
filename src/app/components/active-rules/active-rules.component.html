@@ -1,23 +1,14 @@
-<div class="bg-white rounded-lg ml-2 min-h-full p-10">
-  @if (tabParam) {
-    @if (activeRule) {
-      <div class="flex gap-4 items-center">
-        <h2 class="font-semibold text-nowrap text-xl">Rule Name</h2>
-        <input
-          type="text"
-          [(ngModel)]="activeRule.name"
-          class="flex-1 border border-gray-300 font-semibold text-xl rounded-sm p-1 px-3 inline-block w-full"
-        />
-        <button
-          pRipple
-          type="button"
-          class="text-white bg-[#59a52c] hover:opacity-95 font-medium text-sm px-6 py-2"
-        >
-          Save
-        </button>
-      </div>
-    }
+<section class="bg-white rounded-lg md:ml-2 min-h-full p-6">
+  @if (activeRule) {
+    <form (ngSubmit)="save()" class="flex flex-wrap gap-4 items-center">
+      <label for="rule" class="font-semibold text-xl">Rule name</label>
+      <input id="rule" name="rule" [(ngModel)]="draft" required
+             class="flex-1 min-w-0 border border-gray-300 rounded p-2" />
+      <button pRipple type="submit" class="text-white bg-green-700 rounded px-6 py-2">Save</button>
+    </form>
+    @if (error) { <p role="alert" class="mt-3 text-red-700">{{ error }}</p> }
+    <p class="mt-4 text-sm text-slate-600">Changes last until you reload this page.</p>
   } @else {
-    <p>Error, Invalid rule</p>
+    <p role="alert">Rule not found. Choose an active rule from the menu.</p>
   }
-</div>
+</section>
