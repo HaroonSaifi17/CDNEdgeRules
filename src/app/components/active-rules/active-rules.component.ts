@@ -1,41 +1,50 @@
 import { Component, inject } from '@angular/core';
 import { EdgeRulesDataService } from '../../utils/edge-rules-data.service';
-import { ActivatedRoute } from '@angular/router';
-import { AsyncPipe, CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SnakeCasePipe } from '../../utils/snake-case.pipe';
 import { FormsModule } from '@angular/forms';
 import { RippleModule } from 'primeng/ripple';
 import { Rule } from '../../utils/EdgeRule.interface';
-import { map } from 'rxjs';
+import { combineLatest } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-active-rules',
   standalone: true,
-  imports: [CommonModule, AsyncPipe, SnakeCasePipe, FormsModule, RippleModule],
+  imports: [FormsModule, RippleModule],
   templateUrl: './active-rules.component.html',
   styleUrl: './active-rules.component.scss',
 })
 export class ActiveRulesComponent {
-  activeRule$ = inject(EdgeRulesDataService).activeRules$.pipe(
-    map((rules) =>
-      rules.find(
-        (rule) =>
-          new SnakeCasePipe().transform(rule.name) ===
-          this.tabParam
-      ),
-    ),
-  );
+  private service = inject(EdgeRulesDataService);
+  private router = inject(Router);
+  private slug = new SnakeCasePipe();
+  activeRule?: Rule;
+  draft = '';
+  error = '';
 
-  private route = inject(ActivatedRoute);
-  tabParam: string | null = null;
-  activeRule: Rule | undefined;
+  constructor() {
+    combineLatest([inject(ActivatedRoute).paramMap, this.service.activeRules$])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([params, rules]) => {
+        this.activeRule = rules.find(rule => this.slug.transform(rule.name) === params.get('tab'));
+        this.draft = this.activeRule?.name ?? '';
+        this.error = '';
+      });
+  }
 
-  ngOnInit() {
-    this.route.params.subscribe((params) => {
-      this.tabParam = params['tab'];
-    });
-    this.activeRule$.subscribe((activeRule) => {
-      this.activeRule = activeRule;
-    });
+  save() {
+    if (!this.activeRule) return;
+    const name = this.draft.trim();
+    const slug = this.slug.transform(name);
+    const rules = this.service.activeRules$.value;
+    if (!slug || rules.some(rule => rule !== this.activeRule && this.slug.transform(rule.name) === slug)) {
+      this.error = 'Choose a unique name containing letters or numbers.';
+      return;
+    }
+    this.service.activeRules$.next(
+      rules.map(rule => rule === this.activeRule ? { ...rule, name } : rule)
+    );
+    this.router.navigate(['/edgerules', slug]);
   }
 }

@@ -1,27 +1,18 @@
-# CDNEdgeRules
+# CDN Edge Rules
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.12.
+![Angular](https://img.shields.io/badge/Angular-23446c?style=flat-square) ![PrimeNG](https://img.shields.io/badge/PrimeNG-08776e?style=flat-square) ![Bun](https://img.shields.io/badge/Bun-75409a?style=flat-square)
 
-## Development server
+Explore sample CDN rules and rename them in a local editor. Each rule has a route based on its name.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+![CDN Edge Rules preview](preview.png)
 
-## Code scaffolding
+## Quick start
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```sh
+bun install --frozen-lockfile
+bun run start
+```
 
-## Build
+Open [localhost:4200](http://localhost:4200). Select an active rule, edit its name and press **Save**. Names must produce unique routes. Reloading restores the [sample rules](src/app/utils/EdgeRule.data.ts). Add and delete are placeholders.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Run `bun run build` to create the static bundle.
